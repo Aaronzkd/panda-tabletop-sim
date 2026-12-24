@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "panda-tabletop-sim"
+version = "0.1.0"
+description = "Franka Panda tabletop drawer pick-and-place environment in MuJoCo"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9,<3.12"
+dependencies = [
+    # The physics is tuned against this exact version. Newer MuJoCo releases
+    # make the gripper unstable and the scripted expert fails (see README).
+    "mujoco==2.3.7",
+    "numpy<2",
+    "scipy",
+    "gymnasium",
+    "imageio",
+    "imageio-ffmpeg",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["panda_tabletop*"]
+
+[tool.setuptools.package-data]
+panda_tabletop = ["assets/*.xml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

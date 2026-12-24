@@ -1,0 +1,203 @@
+<mujoco model="panda_tabletop">
+  <compiler angle="radian" meshdir="assets" autolimits="true"/>
+
+  <include file="panda.xml"/>
+
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" impratio="10"/>
+
+  <default>
+    <default class="object">
+      <geom condim="4" friction="1.5 0.05 0.01" solref="0.02 1" solimp="0.95 0.99 0.001" mass="0.08" contype="3" conaffinity="3"/>
+    </default>
+    <default class="furniture">
+      <geom condim="4" friction="0.8 0.02 0.01" solref="0.005 1" solimp="0.998 0.998 0.001"/>
+    </default>
+  </default>
+
+  <asset>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" width="300" height="300"
+             rgb1="0.2 0.3 0.4" rgb2="0.1 0.15 0.2" markrgb="0.8 0.8 0.8"/>
+    <material name="groundplane" texture="groundplane" texrepeat="5 5" texuniform="true" reflectance="0.2"/>
+    <material name="table_mat" rgba="0.45 0.35 0.25 1" specular="0.1" shininess="0.1"/>
+    <material name="drawer_mat" rgba="0.5 0.38 0.22 1" specular="0.05" shininess="0.05"/>
+    <material name="metal_mat" rgba="0.7 0.7 0.72 1" specular="0.5" shininess="0.5"/>
+    <material name="red_mat" rgba="0.85 0.12 0.1 1" specular="0.3" shininess="0.3"/>
+    <material name="blue_mat" rgba="0.1 0.2 0.88 1" specular="0.3" shininess="0.3"/>
+    <material name="green_mat" rgba="0.12 0.72 0.15 1" specular="0.3" shininess="0.3"/>
+    <material name="yellow_mat" rgba="0.95 0.85 0.1 1" specular="0.3" shininess="0.3"/>
+    <material name="purple_mat" rgba="0.6 0.15 0.75 1" specular="0.3" shininess="0.3"/>
+  </asset>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="120" elevation="-20" offwidth="1024" offheight="1024"/>
+  </visual>
+
+  <worldbody>
+    <!-- Ground -->
+    <geom name="ground" type="plane" size="2 2 0.05" material="groundplane"/>
+    <light pos="0 0 3.0" dir="0 0 -1" directional="true" diffuse="0.6 0.6 0.6" specular="0.2 0.2 0.2"/>
+    <light pos="0.5 0.5 2.0" dir="-0.2 -0.2 -1" diffuse="0.3 0.3 0.3"/>
+
+    <!-- Table (1.8m x 1.4m, top at z=0.72m) -->
+    <body name="table" pos="0.60 0 0.36">
+      <geom name="table_top" type="box" size="0.90 0.70 0.02" pos="0 0 0.36" material="table_mat" class="furniture" mass="20"/>
+      <geom name="table_leg1" type="cylinder" size="0.03 0.35" pos="0.82 0.62 0" material="table_mat" class="furniture" mass="2"/>
+      <geom name="table_leg2" type="cylinder" size="0.03 0.35" pos="-0.82 0.62 0" material="table_mat" class="furniture" mass="2"/>
+      <geom name="table_leg3" type="cylinder" size="0.03 0.35" pos="0.82 -0.62 0" material="table_mat" class="furniture" mass="2"/>
+      <geom name="table_leg4" type="cylinder" size="0.03 0.35" pos="-0.82 -0.62 0" material="table_mat" class="furniture" mass="2"/>
+    </body>
+
+    <!-- Panda robot mount (on table, near edge, positioned via panda.xml base body) -->
+    <body name="mount_visual" pos="0.20 0 0.72">
+      <geom name="mount_plate" type="cylinder" size="0.07 0.005" material="table_mat" mass="5" class="furniture"/>
+    </body>
+
+    <!-- ======================== -->
+    <!--   Drawer (back area of table) -->
+    <!-- ======================== -->
+    <body name="drawer_frame" pos="0.90 0.52 0.74">
+      <geom name="drawer_frame_back" type="box" size="0.12 0.01 0.07" pos="0 -0.12 0.07" material="drawer_mat" class="furniture" mass="1"/>
+      <geom name="drawer_frame_left" type="box" size="0.01 0.13 0.07" pos="-0.11 0 0.07" material="drawer_mat" class="furniture" mass="0.5"/>
+      <geom name="drawer_frame_right" type="box" size="0.01 0.13 0.07" pos="0.11 0 0.07" material="drawer_mat" class="furniture" mass="0.5"/>
+      <geom name="drawer_frame_top" type="box" size="0.12 0.13 0.005" pos="0 0 0.145" material="drawer_mat" class="furniture" mass="0.5"/>
+      <geom name="drawer_frame_bottom" type="box" size="0.12 0.13 0.005" pos="0 0 0.005" material="drawer_mat" class="furniture" mass="0.5"/>
+
+      <body name="drawer_body" pos="0 0.015 0">
+        <inertial pos="0 0.05 0.04" mass="0.3" fullinertia="0.001 0.001 0.001 0 0 0"/>
+        <joint name="drawer_joint" type="slide" axis="0 1 0" range="0 0.20" damping="5.0" frictionloss="2.0" stiffness="0"/>
+        <geom name="drawer_bottom" type="box" size="0.09 0.11 0.003" pos="0 0 0.01" material="drawer_mat" class="furniture"/>
+        <geom name="drawer_left_wall" type="box" size="0.003 0.11 0.04" pos="-0.09 0 0.05" material="drawer_mat" class="furniture"/>
+        <geom name="drawer_right_wall" type="box" size="0.003 0.11 0.04" pos="0.09 0 0.05" material="drawer_mat" class="furniture"/>
+        <geom name="drawer_back_wall" type="box" size="0.09 0.003 0.04" pos="0 -0.11 0.05" material="drawer_mat" class="furniture"/>
+        <geom name="drawer_front" type="box" size="0.11 0.005 0.065" pos="0 0.115 0.07" material="drawer_mat" class="furniture" contype="2" conaffinity="2"/>
+        <!-- Handle bracket: two horizontal arms from front face to handle bar -->
+        <geom name="drawer_handle_arm_lo" type="box" size="0.008 0.035 0.008" pos="0 0.155 0.03" material="metal_mat" class="furniture" contype="2" conaffinity="2"/>
+        <geom name="drawer_handle_arm_hi" type="box" size="0.008 0.035 0.008" pos="0 0.155 0.11" material="metal_mat" class="furniture" contype="2" conaffinity="2"/>
+        <geom name="drawer_handle" type="capsule" size="0.012" fromto="0 0.19 0.02  0 0.19 0.12" material="metal_mat" class="object" contype="2" conaffinity="2"/>
+        <site name="drawer_handle_site" pos="0 0.19 0.07" size="0.001" rgba="0 0 0 0"/>
+      </body>
+    </body>
+
+    <!-- ======================== -->
+    <!--   Objects (uniform cubes, distinct colors).
+         Half-edge = 0.03 m (6 cm cube).
+         Orientation is fixed per-episode (only x/y are randomized). -->
+    <!-- ======================== -->
+    <!-- Red cube -->
+    <body name="red_cube" pos="0.45 0.05 0.78">
+      <inertial pos="0 0 0" mass="0.08" fullinertia="0.00015 0.00015 0.00015 0 0 0"/>
+      <joint name="red_cube_free" type="free"/>
+      <geom name="red_cube_geom" type="box" size="0.030 0.030 0.030" material="red_mat" class="object"/>
+      <site name="red_cube_site" pos="0 0 0.030" size="0.001" rgba="0 0 0 0"/>
+    </body>
+
+    <!-- Blue cube -->
+    <body name="blue_cube" pos="0.50 -0.15 0.78">
+      <inertial pos="0 0 0" mass="0.08" fullinertia="0.00015 0.00015 0.00015 0 0 0"/>
+      <joint name="blue_cube_free" type="free"/>
+      <geom name="blue_cube_geom" type="box" size="0.030 0.030 0.030" material="blue_mat" class="object"/>
+      <site name="blue_cube_site" pos="0 0 0.030" size="0.001" rgba="0 0 0 0"/>
+    </body>
+
+    <!-- Green cube -->
+    <body name="green_cube" pos="0.42 0.20 0.78">
+      <inertial pos="0 0 0" mass="0.08" fullinertia="0.00015 0.00015 0.00015 0 0 0"/>
+      <joint name="green_cube_free" type="free"/>
+      <geom name="green_cube_geom" type="box" size="0.030 0.030 0.030" material="green_mat" class="object"/>
+      <site name="green_cube_site" pos="0 0 0.030" size="0.001" rgba="0 0 0 0"/>
+    </body>
+
+    <!-- Yellow cube -->
+    <body name="yellow_cube" pos="0.55 0.25 0.78">
+      <inertial pos="0 0 0" mass="0.08" fullinertia="0.00015 0.00015 0.00015 0 0 0"/>
+      <joint name="yellow_cube_free" type="free"/>
+      <geom name="yellow_cube_geom" type="box" size="0.030 0.030 0.030" material="yellow_mat" class="object"/>
+      <site name="yellow_cube_site" pos="0 0 0.030" size="0.001" rgba="0 0 0 0"/>
+    </body>
+
+    <!-- Purple cube -->
+    <body name="purple_cube" pos="0.48 -0.05 0.78">
+      <inertial pos="0 0 0" mass="0.08" fullinertia="0.00015 0.00015 0.00015 0 0 0"/>
+      <joint name="purple_cube_free" type="free"/>
+      <geom name="purple_cube_geom" type="box" size="0.030 0.030 0.030" material="purple_mat" class="object"/>
+      <site name="purple_cube_site" pos="0 0 0.030" size="0.001" rgba="0 0 0 0"/>
+    </body>
+
+    <!-- ======================== -->
+    <!--   Cameras -->
+    <!-- ======================== -->
+    <camera name="agent_view" pos="0.60 1.1 1.5" xyaxes="-1 0 0 0 -0.55 0.835" fovy="60"/>
+  </worldbody>
+
+  <!-- Wrist camera (attached to hand) - will be added as site to hand in the include -->
+
+  <contact>
+    <!-- Exclude drawer-frame self-collisions (drawer slides inside frame) -->
+    <exclude body1="drawer_frame" body2="drawer_body"/>
+    <!-- Exclude arm-furniture collisions to allow reaching into furniture workspace -->
+    <exclude body1="link0" body2="drawer_frame"/>
+    <exclude body1="link1" body2="drawer_frame"/>
+    <exclude body1="link2" body2="drawer_frame"/>
+    <exclude body1="link3" body2="drawer_frame"/>
+    <exclude body1="link4" body2="drawer_frame"/>
+    <exclude body1="link5" body2="drawer_frame"/>
+    <exclude body1="link6" body2="drawer_frame"/>
+    <exclude body1="link7" body2="drawer_frame"/>
+    <exclude body1="hand" body2="drawer_frame"/>
+    <exclude body1="left_finger" body2="drawer_frame"/>
+    <exclude body1="right_finger" body2="drawer_frame"/>
+    <exclude body1="link0" body2="drawer_body"/>
+    <exclude body1="link1" body2="drawer_body"/>
+    <exclude body1="link2" body2="drawer_body"/>
+    <exclude body1="link3" body2="drawer_body"/>
+    <exclude body1="link4" body2="drawer_body"/>
+    <exclude body1="link5" body2="drawer_body"/>
+    <exclude body1="link6" body2="drawer_body"/>
+    <exclude body1="link7" body2="drawer_body"/>
+    <!-- Exclude arm-table collisions so hand can reach table-level objects -->
+    <exclude body1="link5" body2="table"/>
+    <exclude body1="link6" body2="table"/>
+    <exclude body1="link7" body2="table"/>
+    <exclude body1="hand" body2="table"/>
+    <exclude body1="left_finger" body2="table"/>
+    <exclude body1="right_finger" body2="table"/>
+    <!-- Exclude arm links against objects (fingers still contact for grasping) -->
+    <exclude body1="link3" body2="red_cube"/>
+    <exclude body1="link4" body2="red_cube"/>
+    <exclude body1="link5" body2="red_cube"/>
+    <exclude body1="link6" body2="red_cube"/>
+    <exclude body1="link7" body2="red_cube"/>
+    <exclude body1="hand" body2="red_cube"/>
+    <exclude body1="link3" body2="blue_cube"/>
+    <exclude body1="link4" body2="blue_cube"/>
+    <exclude body1="link5" body2="blue_cube"/>
+    <exclude body1="link6" body2="blue_cube"/>
+    <exclude body1="link7" body2="blue_cube"/>
+    <exclude body1="hand" body2="blue_cube"/>
+    <exclude body1="link3" body2="green_cube"/>
+    <exclude body1="link4" body2="green_cube"/>
+    <exclude body1="link5" body2="green_cube"/>
+    <exclude body1="link6" body2="green_cube"/>
+    <exclude body1="link7" body2="green_cube"/>
+    <exclude body1="hand" body2="green_cube"/>
+    <exclude body1="link3" body2="yellow_cube"/>
+    <exclude body1="link4" body2="yellow_cube"/>
+    <exclude body1="link5" body2="yellow_cube"/>
+    <exclude body1="link6" body2="yellow_cube"/>
+    <exclude body1="link7" body2="yellow_cube"/>
+    <exclude body1="hand" body2="yellow_cube"/>
+    <exclude body1="link3" body2="purple_cube"/>
+    <exclude body1="link4" body2="purple_cube"/>
+    <exclude body1="link5" body2="purple_cube"/>
+    <exclude body1="link6" body2="purple_cube"/>
+    <exclude body1="link7" body2="purple_cube"/>
+    <exclude body1="hand" body2="purple_cube"/>
+  </contact>
+
+  <sensor>
+    <framepos name="grip_pos" objtype="body" objname="hand"/>
+    <framequat name="grip_quat" objtype="body" objname="hand"/>
+  </sensor>
+</mujoco>

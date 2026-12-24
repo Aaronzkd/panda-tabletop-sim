@@ -1,0 +1,13 @@
+# Franka Panda meshes (downloaded by `python -m panda_tabletop.download_assets`)
+panda_tabletop/assets/assets/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+videos/
+.pytest_cache/
+.DS_Store
+MUJOCO_LOG.TXT
